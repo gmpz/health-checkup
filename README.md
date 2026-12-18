@@ -51,13 +51,7 @@ OAuth จำลองถูกปิดใน production โดยค่าเ�
 
 ## Power BI
 
-ตั้งค่า `.env.local` แล้ว restart dev server หรือ build/deploy ใหม่:
-
-```dotenv
-POWERBI_EMBED_URL="https://app.powerbi.com/reportEmbed?..."
-```
-
-ใช้ค่า `src` ของ iframe ไม่ใช่โค้ด iframe ทั้งก้อน รองรับ HTTPS บน `app.powerbi.com` ตอนนี้แสดงรายงานรวมให้ admin ใน UI ทดลองเท่านั้น ผู้ใช้ทั่วไปเห็นหน้ารอการตั้งค่าสิทธิ์รายงานรายหน่วย จนกว่าจะเชื่อมสิทธิ์ Power BI ให้ถูกต้อง การซ่อน iframe ฝั่ง client ไม่ใช่การบังคับสิทธิ์ในระบบจริง ต้องตั้งสิทธิ์ฝั่ง Power BI/server และไม่ใส่ secret ใน URL
+หน้า Dashboard ฝังรายงานรวม Power BI ด้วย iframe โดยใช้ลิงก์ที่กำหนดใน `src/app/dashboard/page.tsx`
 
 ## รันและตรวจสอบ
 
