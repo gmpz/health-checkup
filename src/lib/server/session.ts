@@ -12,7 +12,17 @@ export const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === 
 export async function sessionToken() { return (await cookies()).get(COOKIE_NAME)?.value; }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
-  return origin === new URL(request.url).origin && request.headers.get('sec-fetch-site') !== 'cross-site';
+  if (!origin || request.headers.get('sec-fetch-site') === 'cross-site') return false;
+  const requestUrl = new URL(request.url);
+  if (origin === requestUrl.origin) return true;
+
+  // Behind a reverse proxy, request.url can contain the internal host and HTTP
+  // scheme while the browser sends the public HTTPS origin.
+  const forwardedHost = request.headers.get('x-forwarded-host');
+  if (!forwardedHost || forwardedHost.includes(',') || request.headers.get('sec-fetch-site') !== 'same-origin') return false;
+  const forwardedProto = request.headers.get('x-forwarded-proto');
+  if (forwardedProto !== 'https' && forwardedProto !== 'http') return false;
+  return origin === `${forwardedProto}://${forwardedHost}`;
 }
 export function json(value: unknown, status = 200) {
   return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', Vary: 'Cookie' } });
