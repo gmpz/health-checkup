@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model app_user {
+  id                String         @id @default(uuid()) @db.VarChar(36)
+  issuer            String         @db.VarChar(255)
+  subject_hash      String         @db.VarChar(255)
+  full_name         String         @db.VarChar(255)
+  position          String?        @db.VarChar(255)
+  service_unit_code String         @db.VarChar(5)
+  service_unit      String         @db.VarChar(255)
+  status            String         @default("active") @db.VarChar(16)
+  created_at        DateTime       @default(now())
+  updated_at        DateTime       @default(now()) @updatedAt
+  activities        app_activity[]
+  sessions          app_session[]
+  cases_created     checkup_case[] @relation("case_creator")
+  cases_updated     checkup_case[] @relation("case_updater")
+  case_prints       checkup_case_print[]
+
+  @@unique([issuer, subject_hash])
+  @@index([service_unit_code, status])
+}
+
+model app_admin {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  issuer       String   @db.VarChar(255)
+  subject_hash String   @db.VarChar(255)
+  status       String   @default("active") @db.VarChar(16)
+  granted_by   String?  @db.VarChar(36)
+  note         String?  @db.VarChar(255)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now()) @updatedAt
+
+  @@unique([issuer, subject_hash])
+}
+
+model app_session {
+  id                String         @id @default(uuid()) @db.VarChar(36)
+  user_id           String         @db.VarChar(36)
+  token_hash        String         @unique @db.Char(64)
+  service_unit_code String         @db.VarChar(5)
+  role_snapshot     String         @db.VarChar(16)
+  created_at        DateTime       @default(now())
+  last_seen_at      DateTime       @default(now())
+  expires_at        DateTime
+  revoked_at        DateTime?
+  revoke_reason     String?        @db.VarChar(32)
+  activities        app_activity[]
+  user              app_user       @relation(fields: [user_id], references: [id])
+  case_prints       checkup_case_print[]
+
+  @@index([user_id, revoked_at, expires_at])
+  @@index([service_unit_code, revoked_at])
+}
+
+model app_activity {
+  id                String       @id @default(uuid()) @db.VarChar(36)
+  actor_user_id     String       @db.VarChar(36)
+  actor_session_id  String?      @db.VarChar(36)
+  actor_name        String       @db.VarChar(255)
+  action            String       @db.VarChar(32)
+  entity            String       @db.VarChar(32)
+  entity_id         String       @db.VarChar(255)
+  entity_name       String       @db.VarChar(255)
+  service_unit_code String       @db.VarChar(5)
+  service_unit      String       @db.VarChar(255)
+  occurred_at       DateTime     @default(now())
+  session           app_session? @relation(fields: [actor_session_id], references: [id])
+  actor             app_user     @relation(fields: [actor_user_id], references: [id])
+
+  @@index([actor_user_id, occurred_at])
+  @@index([service_unit_code, occurred_at])
+  @@index([actor_session_id], map: "app_activity_actor_session_id_fkey")
+}
+
+model lab_referral_unit {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  service_unit_code String   @db.VarChar(5)
+  hoscode           String   @db.VarChar(5)
+  hosname           String   @db.VarChar(255)
+  source            String   @db.VarChar(16)
+  status            String   @default("active") @db.VarChar(16)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @default(now()) @updatedAt
+
+  @@unique([service_unit_code, hoscode])
+  @@index([service_unit_code, status])
+}
+
+model checkup_case {
+  id                   String   @id @default(uuid()) @db.VarChar(36)
+  case_number          String   @unique @db.VarChar(40)
+  service_unit_code    String   @db.VarChar(5)
+  service_unit         String   @db.VarChar(255)
+  patient_ref_cipher   String   @db.Text
+  patient_ref_hash     String   @db.Char(64)
+  patient_name_cipher  String?  @db.Text
+  birth_date_cipher    String?  @db.Text
+  phone_cipher         String?  @db.Text
+  phone_hash           String?  @db.Char(64)
+  service_datetime     DateTime
+  form_data            Json
+  created_by_id        String   @db.VarChar(36)
+  created_by_name      String   @db.VarChar(255)
+  created_at           DateTime @default(now())
+  updated_by_id        String   @db.VarChar(36)
+  updated_by_name      String   @db.VarChar(255)
+  updated_at           DateTime @updatedAt
+  version              Int      @default(1)
+  deleted_at           DateTime?
+  created_by           app_user @relation("case_creator", fields: [created_by_id], references: [id])
+  updated_by           app_user @relation("case_updater", fields: [updated_by_id], references: [id])
+  answers              checkup_case_answer[]
+  exams                checkup_case_exam[]
+  prints               checkup_case_print[]
+
+  @@index([service_unit_code, service_datetime])
+  @@index([service_unit_code, patient_ref_hash])
+  @@index([service_unit_code, phone_hash])
+}
+
+model checkup_case_answer {
+  id       String @id @default(uuid()) @db.VarChar(36)
+  case_id  String @db.VarChar(36)
+  section  Int
+  field    String @db.VarChar(255)
+  item_code String @db.VarChar(64)
+  answer   Json
+  case     checkup_case @relation(fields: [case_id], references: [id])
+  item     checkup_answer_item @relation(fields: [item_code], references: [code])
+
+  @@unique([case_id, section, field])
+  @@unique([case_id, item_code])
+}
+
+model checkup_answer_item {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique @db.VarChar(64)
+  section     Int
+  field_key   String   @db.VarChar(255)
+  label       String   @db.VarChar(255)
+  answer_type String   @db.VarChar(16)
+  parent_code String?  @db.VarChar(64)
+  show_when   Json?
+  min_age     Int?
+  sort_order  Int
+  status      String   @default("active") @db.VarChar(16)
+  answers     checkup_case_answer[]
+  options     checkup_answer_option[]
+
+  @@unique([section, field_key])
+  @@index([section, sort_order])
+}
+
+model checkup_answer_option {
+  id         Int      @id @default(autoincrement())
+  item_code  String   @db.VarChar(64)
+  code       String   @db.VarChar(64)
+  label      String   @db.VarChar(255)
+  sort_order Int
+  status     String   @default("active") @db.VarChar(16)
+  item       checkup_answer_item @relation(fields: [item_code], references: [code])
+
+  @@unique([item_code, code])
+}
+
+model checkup_case_exam {
+  id                   String @id @default(uuid()) @db.VarChar(36)
+  case_id              String @db.VarChar(36)
+  service_package_code String @db.VarChar(255)
+  service_package_name String @db.VarChar(255)
+  sort_order           Int
+  status               String @db.VarChar(16)
+  status_lab_code      String? @db.VarChar(255)
+  status_lab_name      String? @db.VarChar(255)
+  result_lab_code      String? @db.VarChar(255)
+  result_lab_name      String? @db.VarChar(255)
+  referral_unit_code   String? @db.VarChar(5)
+  referral_unit_name   String? @db.VarChar(255)
+  refer_destination_code String? @db.VarChar(5)
+  refer_destination_name String? @db.VarChar(255)
+  details              Json
+  case                 checkup_case @relation(fields: [case_id], references: [id])
+
+  @@unique([case_id, service_package_code])
+  @@index([case_id, sort_order])
+}
+
+model checkup_case_print {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  reference         String   @unique @db.VarChar(40)
+  method            String   @default("browser_print") @db.VarChar(20)
+  case_id           String   @db.VarChar(36)
+  actor_user_id     String   @db.VarChar(36)
+  actor_session_id  String   @db.VarChar(36)
+  actor_name        String   @db.VarChar(255)
+  service_unit_code String   @db.VarChar(5)
+  printed_at        DateTime @default(now())
+  case              checkup_case @relation(fields: [case_id], references: [id])
+  actor             app_user @relation(fields: [actor_user_id], references: [id])
+  session           app_session @relation(fields: [actor_session_id], references: [id])
+
+  @@index([case_id, printed_at])
+  @@index([actor_user_id, printed_at])
+}
+
+model tbl_age_group {
+  age_group_code    String              @id @db.VarChar(255)
+  age_group         String?             @db.VarChar(255)
+  min_age           String?             @db.VarChar(255)
+  max_age           String?             @db.VarChar(255)
+  tbl_package       tbl_package[]
+  tbl_pop_hdc_group tbl_pop_hdc_group[]
+
+}
+
+model tbl_claim {
+  claim_code String  @id @db.VarChar(255)
+  claim      String? @db.VarChar(255)
+
+}
+
+model tbl_district {
+  distcode          String              @id @db.VarChar(255)
+  distname          String?             @db.VarChar(255)
+  tbl_hos_hdc       tbl_hos_hdc[]
+  tbl_pop_hdc_group tbl_pop_hdc_group[]
+
+}
+
+model tbl_hos_hdc {
+  hoscode            String              @id @db.VarChar(255)
+  hosname            String?             @db.VarChar(255)
+  distcode           String?             @db.VarChar(255)
+  distname           String?             @db.VarChar(255)
+  hos_type_code      String?             @db.VarChar(255)
+  hos_type           String?             @db.VarChar(255)
+  mastercup          String?             @db.VarChar(255)
+  status_code        String?             @db.VarChar(255)
+  tbl_district       tbl_district?       @relation(fields: [distcode], references: [distcode], onDelete: NoAction, onUpdate: NoAction, map: "tbl_hos_hdc_ibfk_1")
+  tbl_hos_type       tbl_hos_type?       @relation(fields: [hos_type_code], references: [hos_type_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_hos_hdc_ibfk_2")
+  tbl_service_status tbl_service_status? @relation(fields: [status_code], references: [status_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_hos_hdc_ibfk_3")
+  tbl_pop_hdc_group  tbl_pop_hdc_group[]
+
+  @@index([distcode], map: "distcode")
+  @@index([hos_type_code], map: "hos_type_code")
+  @@index([status_code], map: "status_code")
+}
+
+model tbl_hos_type {
+  hos_type_code String        @id @db.VarChar(255)
+  hos_type      String?       @db.VarChar(255)
+  tbl_hos_hdc   tbl_hos_hdc[]
+
+}
+
+model tbl_lab {
+  lab_code String  @id @db.VarChar(255)
+  lab_name String? @db.VarChar(255)
+
+}
+
+model tbl_package {
+  package_code        String                @id @db.VarChar(255)
+  package_name        String?               @db.VarChar(255)
+  age_group_code      String?               @db.VarChar(255)
+  tbl_age_group       tbl_age_group?        @relation(fields: [age_group_code], references: [age_group_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_package_ibfk_1")
+  tbl_service_package tbl_service_package[]
+
+  @@index([age_group_code], map: "age_group_code")
+}
+
+model tbl_pop_hdc_group {
+  pop_group_code String         @id @db.VarChar(255)
+  distcode       String?        @db.VarChar(255)
+  distname       String?        @db.VarChar(255)
+  hoscode        String?        @db.VarChar(255)
+  hosname        String?        @db.VarChar(255)
+  age_group_code String?        @db.VarChar(255)
+  age_group      String?        @db.VarChar(255)
+  total          Int?
+  tbl_district   tbl_district?  @relation(fields: [distcode], references: [distcode], onDelete: NoAction, onUpdate: NoAction, map: "tbl_pop_hdc_group_ibfk_1")
+  tbl_hos_hdc    tbl_hos_hdc?   @relation(fields: [hoscode], references: [hoscode], onDelete: NoAction, onUpdate: NoAction, map: "tbl_pop_hdc_group_ibfk_2")
+  tbl_age_group  tbl_age_group? @relation(fields: [age_group_code], references: [age_group_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_pop_hdc_group_ibfk_3")
+
+  @@index([age_group_code], map: "age_group_code")
+  @@index([distcode], map: "distcode")
+  @@index([hoscode], map: "hoscode")
+}
+
+model tbl_result_lab {
+  result_lab_code String  @id @db.VarChar(255)
+  result_lab      String? @db.VarChar(255)
+
+}
+
+model tbl_service_lab {
+  service_lab_code    String                @id @db.VarChar(255)
+  service_lab         String?               @db.VarChar(255)
+  tbl_service_package tbl_service_package[]
+
+}
+
+model tbl_service_package {
+  service_package_code String           @id @db.VarChar(255)
+  service_package      String?          @db.VarChar(255)
+  package_code         String?          @db.VarChar(255)
+  service_lab_code     String?          @db.VarChar(255)
+  service_lab          String?          @db.VarChar(255)
+  tbl_service_lab      tbl_service_lab? @relation(fields: [service_lab_code], references: [service_lab_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_service_package_ibfk_1")
+  tbl_package          tbl_package?     @relation(fields: [package_code], references: [package_code], onDelete: NoAction, onUpdate: NoAction, map: "tbl_service_package_ibfk_2")
+
+  @@index([package_code], map: "package_code")
+  @@index([service_lab_code], map: "service_lab_code")
+}
+
+model tbl_service_status {
+  status_code String        @id @db.VarChar(255)
+  status      String?       @db.VarChar(255)
+  tbl_hos_hdc tbl_hos_hdc[]
+
+}
+
+model tbl_status_lab {
+  status_lab_code String  @id @db.VarChar(255)
+  status_lab      String? @db.VarChar(255)
+
+}

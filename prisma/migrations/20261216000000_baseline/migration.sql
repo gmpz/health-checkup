@@ -1,0 +1,1 @@
+-- Existing 13 master tables are managed outside Prisma.

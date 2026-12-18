@@ -1,0 +1,16 @@
+UPDATE `checkup_answer_item` SET `field_key` = 'fever' WHERE `code` = 'SYM_01' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'fever' WHERE `item_code` = 'SYM_01' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'cough' WHERE `code` = 'SYM_02' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'cough' WHERE `item_code` = 'SYM_02' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'breathing_difficulty' WHERE `code` = 'SYM_03' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'breathing_difficulty' WHERE `item_code` = 'SYM_03' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'chest_pain' WHERE `code` = 'SYM_04' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'chest_pain' WHERE `item_code` = 'SYM_04' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'neurological_symptoms' WHERE `code` = 'SYM_05' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'neurological_symptoms' WHERE `item_code` = 'SYM_05' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'gastrointestinal_symptoms' WHERE `code` = 'SYM_06' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'gastrointestinal_symptoms' WHERE `item_code` = 'SYM_06' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'skin_lesions' WHERE `code` = 'SYM_07' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'skin_lesions' WHERE `item_code` = 'SYM_07' AND `section` = 2;
+UPDATE `checkup_answer_item` SET `field_key` = 'infectious_contact' WHERE `code` = 'SYM_08' AND `section` = 2;
+UPDATE `checkup_case_answer` SET `field` = 'infectious_contact' WHERE `item_code` = 'SYM_08' AND `section` = 2;

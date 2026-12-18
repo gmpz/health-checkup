@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HealthCheck
 
-## Getting Started
+แอปบันทึกเคสตรวจสุขภาพบน Next.js App Router, TypeScript, Tailwind CSS และ shadcn/ui
 
-First, run the development server:
+## ฐานข้อมูล MySQL
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ตั้ง `DATABASE_URL` ใน `.env` แล้วใช้ `npx prisma db pull` เพื่ออ่านโครงสร้างตารางเดิม และ `npx prisma generate` เพื่อสร้าง Prisma Client ส่วนเชื่อมต่อฝั่ง server อยู่ใน `src/lib/server/prisma.ts` และคำสั่งอ่าน master อยู่ใน `src/lib/server/masterData.ts`
+
+ฐานที่เชื่อมต่อมีตาราง master 13 ตารางพร้อม primary key และ foreign key แล้ว `prisma/schema.prisma` introspect โครงสร้างล่าสุดและสร้าง Prisma Client สำหรับทุกตารางได้ คำสั่งอ่าน master ที่มีอยู่ยังใช้ SQL แบบระบุ query คงที่ ตาราง master ดูแลโครงสร้างภายนอก Prisma migrations ส่วนตารางแอป `lab_referral_unit`, `app_user`, `app_admin`, `app_session`, `app_activity` และตาราง `checkup_case*` อยู่ใน migrations ของโปรเจกต์
+
+ก่อนรันแอป ให้ตั้ง `CASE_DATA_KEY` เป็นเลขฐานสิบหก 64 ตัวอักษรใน environment ฝั่ง server (เช่น `openssl rand -hex 32`) และเก็บสำรองให้ปลอดภัย คีย์นี้ใช้ AES-256-GCM เข้ารหัสเลขลงทะเบียน/visit_id/HN ชื่อ–สกุล วันเกิด และโทรศัพท์ รวมถึงทำ HMAC สำหรับค้นหา ห้ามเปลี่ยนคีย์โดยไม่มีขั้นตอนย้ายข้อมูล เพราะจะอ่านเคสเดิมไม่ได้ ค่าใน `.env` ใช้กับเครื่องพัฒนาปัจจุบันและไม่ถูก commit
+
+## โหมดทดลอง
+
+ผู้ใช้, สิทธิ์ admin, session, กิจกรรม และเคสเก็บใน MySQL Cookie `health_session` เป็น HttpOnly / SameSite=Lax (Secure ใน production) ฐานข้อมูลเก็บเฉพาะ SHA-256 ของ token ไม่เก็บค่า cookie ตรง ๆ ข้อมูลที่บันทึกหลัง migration อยู่ต่อหลัง restart server ส่วนเคสทดลองที่เคยอยู่ในหน่วยความจำก่อน migration ไม่ได้ถูกย้ายเข้า DB ยังไม่ได้เชื่อม OAuth จริง
+
+- อายุ session สูงสุด 8 ชั่วโมง และหมดอายุเมื่อไม่มีการติดต่อ 30 นาที
+- หน้าเว็บที่เปิดใช้งานอยู่ตรวจ session ทุก 30 วินาที เมื่อกลับมาที่แท็บจะตรวจอีกครั้ง
+- เมนูผู้ใช้งานแสดงสถานะเข้าสู่ระบบ จำนวน session, Login ล่าสุด และใช้งานล่าสุด อัปเดตทุก 15 วินาที
+- สถานะเข้าสู่ระบบหมายถึงมี session ที่ยังไม่หมดอายุ ไม่ได้หมายความว่ากำลังเปิดหน้าเว็บอยู่ การปิดแท็บไม่ใช่ logout
+- Logout ยกเลิก session ปัจจุบันทันที ถ้ายังมี session จากอีก browser/เครื่อง สถานะยังเป็นเข้าสู่ระบบอยู่
+- หลายแท็บใน browser เดียวกันใช้ cookie/session เดียวกัน ทดสอบหลายบัญชีพร้อมกันโดยใช้คนละ browser profile หรือโหมดไม่ระบุตัวตน
+- API ตรวจ session และสิทธิ์ทุกครั้ง ป้องกันคำขอเปลี่ยนข้อมูลจาก origin อื่น และไม่ cache ข้อมูลเฉพาะผู้ใช้
+
+OAuth จำลองถูกปิดใน production โดยค่าเริ่มต้น หากต้องการทดลอง build ให้ตั้ง `ENABLE_DEMO_AUTH=true` เฉพาะสภาพแวดล้อมทดสอบ
+
+หน้า login ให้เลือกหน่วยบริการที่เปิดใช้งานจาก master ผ่าน autocomplete แล้วเลือกบัญชี OAuth จำลองในส่วน “ข้อมูลทดลอง” ก่อนกดเข้าสู่ระบบ บัญชีเริ่มต้นเป็น user บัญชีทดลองผูกกับรหัสหน่วยตายตัวและรหัสต้องตรงกับหน่วยที่เลือก ส่วน OAuth จริงยังไม่ได้เชื่อม:
+
+| บัญชีทดลอง | สิทธิ์ | รหัสหน่วย |
+| --- | --- | --- |
+| เจ้าหน้าที่บันทึกข้อมูล 1 | user | 01072 |
+| เจ้าหน้าที่บันทึกข้อมูล 2 | user | 01072 |
+| เจ้าหน้าที่บันทึกข้อมูล 3 | user | 01073 |
+| ผู้ดูแลระบบ | admin | 00003 (หน่วยจำลอง ไม่อยู่ใน master) |
+
+สิทธิ์ admin มาจาก `app_admin` โดยจับคู่ issuer กับ hash ของตัวตน บัญชีทดลอง `demo-admin` ถูกเพิ่มใน allowlist โดย migration การเลือกหน่วยต้องตรงกับรหัสของบัญชีทุกกรณี ไม่สามารถเปลี่ยน role ผ่าน updateProfile ได้
+
+## สิทธิ์และขอบเขตข้อมูล
+
+- User เห็นเคส สมาชิก และกิจกรรมของหน่วยตัวเอง (สมาชิกในหน่วยเดียวกันใช้ข้อมูลร่วมกัน) สร้าง/แก้ไข/ลบเคสในหน่วยตัวเองได้
+- Admin เห็นทุกหน่วยบริการ ตารางเคส ผู้ใช้งาน และกิจกรรมมีชื่อและรหัสหน่วยบริการ
+- แพ็กเกจและรายการตรวจอ่านจาก `tbl_package`, `tbl_age_group` และ `tbl_service_package` ทุกหน่วยใช้ชุดเดียวกัน หน้าแพ็กเกจอ่านอย่างเดียว ส่วนที่ 5 ของเคสเรียงตาม `service_package_code` โดยไม่แบ่งกลุ่ม `service_lab_code` ใช้กำหนดรูปแบบรายละเอียดของรายการตรวจ
+- หน่วยแม่ข่ายตั้งต้นอ่าน `mastercup` ตามรหัสหน่วยบริการแล้วบันทึกเป็น `source = system` ใน `lab_referral_unit` รายการที่เพิ่มผ่าน Dialog เลือกได้เฉพาะโรงพยาบาล `hos_type_code = '07'` ที่เปิดใช้งาน และบันทึกเป็น `source = manual` โดยแยกตามหน่วยบริการ ตารางนี้เก็บรหัส ชื่อ สถานะ และเวลาเพิ่ม/แก้ไข User เพิ่มได้แต่ลบไม่ได้ Admin เปลี่ยนสถานะรายการที่เพิ่มเองเป็น `inactive` ได้หากยังไม่มีเคสใช้งาน
+- ข้อมูลหน่วยบริการของฉันอ่านอย่างเดียว อ้างอิงบัญชีที่ยืนยันจาก login
+- กิจกรรมบันทึกหลังการทำงานสำเร็จ เก็บชื่อผู้ทำและชื่อรายการ ณ เวลานั้น การแก้ไขเคสต่างหน่วยโดย admin ลงประวัติที่หน่วยเจ้าของเคส
+- การลบต้นทางไม่ลบประวัติ กิจกรรมของคำสั่งที่ถูกปฏิเสธไม่ถูกบันทึกเป็นการทำงานสำเร็จ
+
+ตอนนี้ตรวจ session, role และขอบเขตหน่วยบริการฝั่ง server พร้อมบันทึกเคสและกิจกรรมในฐานข้อมูลแล้ว `checkup_case` เก็บข้อมูลระดับเคสและผู้สร้าง/ผู้แก้ไขล่าสุด `checkup_case_answer` เก็บคำตอบส่วนที่ 2–4 `checkup_case_exam` เก็บรายการตรวจส่วนที่ 5 พร้อมรหัสและชื่อมาสเตอร์ ณ เวลาบันทึก โดยหน่วยแม่ข่ายของรายการส่งสิ่งส่งตรวจเก็บ `referral_unit_code` กับ `referral_unit_name` และปลายทางส่งต่อ CXR เก็บ `refer_destination_code` กับ `refer_destination_name` แยกกันทั้งในคอลัมน์และ `details` JSON ส่วน `checkup_case_print` เก็บหนึ่งแถวต่อ PDF ที่สร้างสำเร็จ พร้อมเลขอ้างอิง `REF-...` ที่ไม่ซ้ำ ผู้ดาวน์โหลด และเวลา รายงานแสดงเลขนี้ และค้นย้อนกลับในหน้าบันทึกกิจกรรมเพื่อเปิดเคสได้ เหตุการณ์เดิมที่สั่งพิมพ์ผ่านเบราว์เซอร์ยังแยกด้วย `method = browser_print` ส่วน PDF ใหม่ใช้ `method = pdf_download` การลบเคสเป็นการทำเครื่องหมายลบเพื่อรักษาประวัติและกิจกรรม แหล่งยืนยันตัวตนยังเป็น OAuth จำลอง ก่อนใช้งานจริงต้องเชื่อม OAuth ข้อมูล role หรือรหัสหน่วยที่ browser ส่งมาไม่ใช่หลักฐานสิทธิ์
+
+การสร้าง PDF ใช้ Google Chrome แบบ headless บน server ติดตั้ง Chrome บนเครื่องรันแอป หรือกำหนด `PDF_CHROME_PATH` เป็น path ของ executable ปุ่มดาวน์โหลดเรียก API ที่ตรวจ session และสิทธิ์เคส สร้าง PDF ก่อน แล้วจึงบันทึกกิจกรรมเมื่อไฟล์พร้อมส่งกลับ ผู้ใช้ไม่ต้องเปิดหน้าต่างพิมพ์
+
+## Power BI
+
+ตั้งค่า `.env.local` แล้ว restart dev server หรือ build/deploy ใหม่:
+
+```dotenv
+POWERBI_EMBED_URL="https://app.powerbi.com/reportEmbed?..."
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ใช้ค่า `src` ของ iframe ไม่ใช่โค้ด iframe ทั้งก้อน รองรับ HTTPS บน `app.powerbi.com` ตอนนี้แสดงรายงานรวมให้ admin ใน UI ทดลองเท่านั้น ผู้ใช้ทั่วไปเห็นหน้ารอการตั้งค่าสิทธิ์รายงานรายหน่วย จนกว่าจะเชื่อมสิทธิ์ Power BI ให้ถูกต้อง การซ่อน iframe ฝั่ง client ไม่ใช่การบังคับสิทธิ์ในระบบจริง ต้องตั้งสิทธิ์ฝั่ง Power BI/server และไม่ใส่ secret ใน URL
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## รันและตรวจสอบ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm install
+npm run dev
+```
 
-## Learn More
+เปิด http://localhost:3000
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+npx tsc --noEmit
+npm run lint
+node --test tests/permissions.test.mjs
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ชุดทดสอบสิทธิ์ครอบคลุม login รหัสไม่ตรง, การข้ามหน่วย, สมาชิกหน่วยเดียวกัน, master admin-only, referral add-only, การปลอมข้อมูลเจ้าของเคส และกิจกรรมหลัง admin แก้ไขเคสต่างหน่วย รวมถึง session หลายเครื่อง การ logout การหมดอายุ และประวัติ login
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+กฎการพัฒนาอยู่ใน `AGENTS.md`
