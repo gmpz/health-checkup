@@ -12,7 +12,7 @@ export default function AppProviders({ children, backend }: { children: React.Re
   const activeBackend = backend ?? demoBackend;
   const demo = !backend;
   return <>
-    {demo && <div role="note" className="border-b border-border bg-accent px-4 py-2 text-center text-sm text-accent-foreground">OAuth ทดลอง · Session และข้อมูลเก็บใน server ชั่วคราว — refresh แล้วยังอยู่ แต่รีสตาร์ต server แล้วข้อมูลอาจหาย</div>}
+    {demo && <div role="note" className="border-b border-border bg-accent px-4 py-2 text-center text-xs leading-relaxed sm:text-sm text-accent-foreground">OAuth ทดลอง · Session และข้อมูลเก็บใน server ชั่วคราว — refresh แล้วยังอยู่ แต่รีสตาร์ต server แล้วข้อมูลอาจหาย</div>}
     <AuthProvider backend={activeBackend} demo={demo}>
       <CheckupProvider backend={activeBackend}><AppShell>{children}</AppShell></CheckupProvider>
     </AuthProvider>

@@ -40,8 +40,8 @@ export default function CaseList() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="min-w-0 space-y-5">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">รายการเคส</h1>
           <p className="mt-1 text-sm text-muted-foreground">ติดตามรายการตรวจและผล Lab</p>
@@ -49,7 +49,7 @@ export default function CaseList() {
         <Button nativeButton={false} render={<Link href="/cases/new" />}><Plus />บันทึกเคสใหม่</Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 min-[520px]:grid-cols-2 xl:grid-cols-4">
         <StatCard label="เคสทั้งหมด" value={count(cases.length)} hint={isAdmin ? "ทุกหน่วยบริการ" : "ในหน่วยบริการของคุณ"} icon={ClipboardList} selected={filter === 'all'} onClick={() => chooseFilter('all')} />
         <StatCard label="เคสที่ Lab ค้างผล" value={count(caseStates.filter(state => state.pendingLabs > 0).length)} hint="มีรายการ Lab ที่ยังไม่สรุปผล" icon={FlaskConical} tone="amber" selected={filter === 'pendingLab'} onClick={() => chooseFilter('pendingLab')} />
         <StatCard label="เคสสมบูรณ์" value={count(caseStates.filter(state => state.ready).length)} hint="ข้อมูลรายการตรวจและผล Lab ครบ" icon={CircleCheck} tone="primary" selected={filter === 'ready'} onClick={() => chooseFilter('ready')} />
@@ -58,7 +58,7 @@ export default function CaseList() {
 
       <section id="case-list-results" aria-label="ค้นหาและรายการเคส" className="surface scroll-mt-4 overflow-hidden">
         <div className="border-b border-border p-4">
-          <form role="search" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }} className="relative w-full xl:max-w-sm">
+          <form role="search" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }} className="relative w-full md:max-w-lg">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input aria-label="ค้นหาเลขเคส เลขลงทะเบียน visit_id HN หรือชื่อ-สกุล" placeholder="เลขเคส / เลขลงทะเบียน / visit_id / HN / ชื่อ-สกุล แล้วกด Enter" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value.trim()) { setQuery(''); setPage(1); } }} className="h-10 bg-transparent pl-9 text-[13px]" />
           </form>
@@ -67,8 +67,8 @@ export default function CaseList() {
           {loading ? <p role="status" className="p-8 text-center">กำลังโหลด...</p> : error ? (
             <div role="alert" className="space-y-3 p-6 text-destructive"><p>{error}</p><Button onClick={() => void reload()}>ลองอีกครั้ง</Button></div>
           ) : visible.length ? <>
-            <div className="divide-y divide-border lg:hidden">{pageCases.map(item => <CaseRow key={item.id} item={item} packages={packages} isAdmin={isAdmin} />)}</div>
-            <div className="hidden lg:block"><CaseTable cases={pageCases} packages={packages} isAdmin={isAdmin} /></div>
+            <div className="divide-y divide-border xl:hidden">{pageCases.map(item => <CaseRow key={item.id} item={item} packages={packages} isAdmin={isAdmin} />)}</div>
+            <div className="hidden xl:block"><CaseTable cases={pageCases} packages={packages} isAdmin={isAdmin} /></div>
           </> : (
             <p role="status" className="p-10 text-center text-muted-foreground">{query || filter !== 'all' ? 'ไม่พบเคสที่ตรงกับตัวกรองหรือการค้นหา' : 'ยังไม่มีเคส เริ่มต้นโดยบันทึกเคสใหม่'}</p>
           )}

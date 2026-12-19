@@ -8,7 +8,7 @@ export type ActivityAction = 'create' | 'update' | 'delete' | 'print' | 'downloa
 export interface ActivityRecord {
   id: string; occurred_at: string; actor_id: string; actor_name: string;
   service_unit_code: string; service_unit: string; action: ActivityAction;
-  entity: 'case' | 'package' | 'referral_unit' | 'profile' | 'session';
+  entity: 'case' | 'package' | 'referral_unit' | 'profile' | 'session' | 'queue_day';
   entity_id: string; entity_name: string;
 }
 export interface CheckupData {

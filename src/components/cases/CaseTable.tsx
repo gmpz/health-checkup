@@ -14,7 +14,7 @@ export default function CaseTable({ cases, packages, isAdmin }: { cases: Checkup
         className="group grid grid-cols-[minmax(0,1.4fr)_minmax(165px,.65fr)_minmax(150px,.55fr)_20px] items-center gap-5 px-6 py-5 transition-colors hover:bg-secondary/25 focus-visible:bg-secondary/25 focus-visible:outline-2 focus-visible:outline-primary">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-heading text-base font-semibold tracking-tight text-foreground group-hover:text-primary">{item.case_number}</span>
+            <span className="text-sm font-medium text-foreground/80 group-hover:text-primary">{item.case_number}</span>
             <span className="rounded-md bg-secondary px-2 py-0.5 text-xs text-muted-foreground">{item.age} ปี · {item.gender ? GENDER[item.gender] : '-'}</span>
           </div>
           <p className="mt-1.5 truncate text-sm text-muted-foreground" title={`${item.patient_ref} · ${packageNameForCase(item, packages)}`}>

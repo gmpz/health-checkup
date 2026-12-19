@@ -44,9 +44,9 @@ export default function Login({ onLogin, demo }: { onLogin: (code: string, demoA
     finally { setBusy(false); }
   }
   return (
-    <main className="grid min-h-[calc(100dvh-40px)] place-items-center bg-content px-5 py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-border bg-card shadow-sm md:grid-cols-[0.85fr_1fr]">
-        <section className="flex flex-col justify-between gap-10 border-b border-border bg-background p-7 md:border-b-0 md:border-r md:p-10">
+    <main className="grid min-h-[calc(100dvh-40px)] place-items-center bg-content px-4 py-6 sm:px-5 sm:py-10">
+      <div className="grid w-full min-w-0 max-w-4xl overflow-hidden rounded-xl border border-border bg-card shadow-sm md:grid-cols-[0.85fr_1fr]">
+        <section className="flex flex-col justify-between gap-6 border-b border-border bg-background p-5 sm:p-7 md:border-b-0 md:border-r md:p-10">
           <Brand />
           <div className="space-y-4">
             <span className="inline-flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary"><ShieldCheck className="size-6" /></span>
@@ -55,7 +55,7 @@ export default function Login({ onLogin, demo }: { onLogin: (code: string, demoA
           </div>
           <p className="text-xs leading-6 text-muted-foreground">เข้าใช้งานได้เมื่อรหัสหน่วยบริการในบัญชีตรงกับหน่วยบริการที่เลือก</p>
         </section>
-        <section className="space-y-6 p-7 md:p-10">
+        <section className="min-w-0 space-y-6 p-5 sm:p-7 md:p-10">
           <div><p className="eyebrow">เข้าสู่ระบบ HealthCheck</p><h2 className="mt-2 text-xl font-semibold">เลือกหน่วยบริการ</h2><p className="mt-2 text-sm text-muted-foreground">ค้นหาด้วยรหัสหรือชื่อ แล้วเลือกจากรายการ</p></div>
           <div className="space-y-2">
             <label htmlFor="login-unit" className="field-label">หน่วยบริการ</label>

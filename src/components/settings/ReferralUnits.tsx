@@ -40,8 +40,8 @@ export default function ReferralUnits({ units, options, canEdit, canDelete = fal
   }
 
   return (
-    <section className="surface p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+    <section className="surface min-w-0 p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-[15px] font-semibold tracking-tight text-foreground">หน่วยแม่ข่ายที่ส่งตรวจ Lab</h2>
           <p className="mt-0.5 text-[12px] text-muted-foreground">รายชื่อนี้จะขึ้นเป็นตัวเลือกในช่อง “ส่งไปยังหน่วยแม่ข่าย”</p>
@@ -74,7 +74,7 @@ export default function ReferralUnits({ units, options, canEdit, canDelete = fal
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {units.length === 0 && <p className="text-[12px] text-muted-foreground">ยังไม่มีรายชื่อหน่วยแม่ข่าย</p>}
-        {units.map(unit => <span key={unit.id} className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 text-[12px] text-foreground/70">
+        {units.map(unit => <span key={unit.id} className="inline-flex max-w-full flex-wrap items-center gap-1.5 break-words rounded-md bg-secondary px-3 py-1.5 text-[12px] text-foreground/70">
           {unit.name}
           <span className="text-[10px] text-muted-foreground">{unit.source === "master" ? "จากระบบ" : "เพิ่มเอง"}</span>
           {showUnit && <span className="text-[10px]">{unit.service_unit} ({unit.service_unit_code})</span>}

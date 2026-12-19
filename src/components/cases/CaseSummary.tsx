@@ -37,8 +37,8 @@ export default function CaseSummary({ item, packages }: { item: CheckupCase; pac
   }
 
   return (
-    <section aria-label="สรุปเคสที่บันทึก" className="surface p-6">
-      <div className="flex items-start justify-between gap-4">
+    <section aria-label="สรุปเคสที่บันทึก" className="surface p-4 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <p className="eyebrow">Case Record</p>
           <h1 className="break-words text-2xl font-semibold tracking-tight text-foreground">{item.case_number}</h1>
@@ -50,7 +50,7 @@ export default function CaseSummary({ item, packages }: { item: CheckupCase; pac
           </div>
           <CaseProgressStatus progress={progress} />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:justify-end">
           {item.created_by_name && <HoverCard>
             <HoverCardTrigger render={<Button type="button" variant="outline" size="icon" aria-label="ดูประวัติการบันทึกเคส" />}><History className="size-4" /></HoverCardTrigger>
             <HoverCardContent align="end" className="w-72 space-y-2 text-xs leading-relaxed">

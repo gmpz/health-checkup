@@ -11,7 +11,7 @@ const DISEASES = ['เบาหวาน','ความดันสูง','ไ�
 const FAMILY = ['เบาหวาน','ความดันฯ','ไขมัน/หัวใจ','มะเร็งลำไส้','มะเร็งอื่น'];
 const CHOICE = 'h-auto min-h-8 whitespace-normal rounded-md px-3 text-xs';
 function ChoiceRow({label,value,options,onChange,divider=true}: {label:string;value?:string;options:readonly string[];onChange:(value:string)=>void;divider?:boolean}) {
-  return <div className={cn('flex flex-wrap items-center justify-between gap-2 py-2',divider&&'border-b border-border')}><span className="text-sm">{label}</span><div role="group" aria-label={label} className="flex flex-wrap gap-1">{options.map(option=><Button key={option} type="button" variant="outline" aria-pressed={value===option} onClick={()=>onChange(option)} className={cn(CHOICE,value===option?'border-primary bg-primary text-primary-foreground':'bg-transparent')}>{option}</Button>)}</div></div>;
+  return <div className={cn('flex flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between',divider&&'border-b border-border')}><span className="text-sm">{label}</span><div role="group" aria-label={label} className="flex shrink-0 flex-wrap gap-1">{options.map(option=><Button key={option} type="button" variant="outline" aria-pressed={value===option} onClick={()=>onChange(option)} className={cn(CHOICE,value===option?'border-primary bg-primary text-primary-foreground':'bg-transparent')}>{option}</Button>)}</div></div>;
 }
 export default function ScreeningSection({form,set,part,packageName}:SectionProps & {part:1|2|3|4;packageName?:string}) {
   const group=ageGroupFor(form.age);

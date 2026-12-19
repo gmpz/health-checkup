@@ -94,6 +94,18 @@ model lab_referral_unit {
   @@index([service_unit_code, status])
 }
 
+model service_queue_day {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  service_unit_code String   @db.VarChar(5)
+  service_date      DateTime @db.Date
+  capacity          Int
+  created_at        DateTime @default(now())
+  updated_at        DateTime @default(now()) @updatedAt
+
+  @@unique([service_unit_code, service_date])
+  @@index([service_unit_code, service_date])
+}
+
 model checkup_case {
   id                   String   @id @default(uuid()) @db.VarChar(36)
   case_number          String   @unique @db.VarChar(40)

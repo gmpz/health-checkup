@@ -71,7 +71,7 @@ export default function CaseForm({
   return (
     <div className="space-y-4">
       <nav aria-label="ไปยังส่วนของแบบฟอร์ม" className="overflow-x-auto rounded-lg border border-border bg-card p-2">
-        <div className="flex min-w-max gap-1">
+        <div className="flex w-max min-w-full gap-1">
           {SECTION_TABS.map(([index, label]) => <a key={index} href={`#case-section-${index}`} onClick={event => { const section = document.getElementById(`case-section-${index}`); if (section) { event.preventDefault(); section.scrollIntoView({behavior: 'smooth', block: 'start'}); } }} className="rounded-md px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary sm:text-sm">{index}. {label}</a>)}
         </div>
       </nav>
@@ -100,18 +100,18 @@ export default function CaseForm({
         <ExaminationSection form={form} set={set} referralUnits={referralUnits} labStatusOptions={labStatusOptions} labResultOptions={labResultOptions} definitions={definitions} />
       </FormSection>
 
-      <div className="sticky bottom-4 z-20">
+      <div className="sticky bottom-2 z-20 sm:bottom-4">
         <div className="surface flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-5">
           <p className="text-[11.5px] text-muted-foreground">
             {firstError ? <span className="text-rose-600">{firstError}</span> : saveFeedback ? <span role="status" className="font-medium text-emerald-700">{saveFeedback}</span> : metrics.pendingLabs ? `บันทึกแบบร่างได้ · รอผลสิ่งส่งตรวจ ${metrics.pendingLabs} รายการ` : metrics.ready ? "รายการตรวจครบแล้ว" : "บันทึกแบบร่างและกลับมากรอกผลภายหลังได้"}
           </p>
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex w-full min-w-0 items-center justify-end gap-2 sm:w-auto">
             {onDelete}
             <Button
               onClick={handleSubmit}
               disabled={submitting}
               size="lg"
-              className="w-full rounded-xl sm:w-auto"
+              className="min-w-0 flex-1 rounded-xl sm:flex-none"
             >
               {submitting ? "กำลังบันทึก..." : submitLabel}
             </Button>
