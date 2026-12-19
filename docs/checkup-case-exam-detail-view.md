@@ -1,6 +1,6 @@
 # `checkup_case_exam_detail_view`
 
-หนึ่งแถวต่อหนึ่งรายการใน `checkup_case_exam` โดยเรียงรายการภายในเคสด้วย `sort_order` และเชื่อมข้อมูลเคสด้วย `case_id` View นี้ไม่กรองเคสที่ลบและไม่เปลี่ยน `checkup_case_flat_view`
+หนึ่งแถวต่อหนึ่งรายการใน `checkup_case_exam` โดยเรียงรายการภายในเคสด้วย `sort_order` และเชื่อมข้อมูลเคสด้วย `case_id` View นี้ดึงเฉพาะเคสที่ไม่ถูก soft delete (`checkup_case.deleted_at IS NULL`)และไม่เปลี่ยน `checkup_case_flat_view`
 
 คอลัมน์ 1–10 มาจาก `checkup_case_exam` โดยตรง: `id`, `case_id`, `service_package_code`, `service_package_name`, `sort_order`, `status`, `status_lab_code`, `status_lab_name`, `result_lab_code`, `result_lab_name`
 
