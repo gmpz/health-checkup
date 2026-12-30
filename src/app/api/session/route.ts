@@ -9,7 +9,7 @@ export async function GET() {
 }
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return json({error:'คำขอไม่ถูกต้อง'},403);
-  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_DEMO_AUTH !== 'true') return json({error:'ยังไม่ได้เชื่อม OAuth จริง'},403);
+  if (process.env.ENABLE_DEMO_AUTH !== 'true') return json({error:'กรุณาเข้าสู่ระบบด้วย Provider ID'},403);
   const cookieStore = await cookies();
   const oldToken = cookieStore.get(COOKIE_NAME)?.value;
   await sessions.revoke(oldToken);

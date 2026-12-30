@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Backend } from '@/lib/backend';
 import { createHttpBackend } from '@/lib/httpBackend';
 import { AuthProvider } from '@/lib/AuthContext';
@@ -8,13 +8,25 @@ import { CheckupProvider } from '@/lib/CheckupContext';
 import AppShell from './AppShell';
 
 export default function AppProviders({ children, backend }: { children: React.ReactNode; backend?: Backend }) {
-  const [demoBackend] = useState(createHttpBackend);
-  const activeBackend = backend ?? demoBackend;
-  const demo = !backend;
-  return <>
-    {demo && <div role="note" className="border-b border-border bg-accent px-4 py-2 text-center text-xs leading-relaxed sm:text-sm text-accent-foreground">OAuth ทดลอง · Session และข้อมูลเก็บใน server ชั่วคราว — refresh แล้วยังอยู่ แต่รีสตาร์ต server แล้วข้อมูลอาจหาย</div>}
-    <AuthProvider backend={activeBackend} demo={demo}>
+  const [httpBackend] = useState(createHttpBackend);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadAuthConfig() {
+      try {
+        const response = await fetch('/api/auth/config', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) return;
+        const config = await response.json();
+        if (!controller.signal.aborted) setDemoEnabled(config.demoEnabled === true);
+      } catch {
+        // Keep demo disabled if the server configuration cannot be loaded.
+      }
+    }
+    void loadAuthConfig();
+    return () => controller.abort();
+  }, []);
+  const activeBackend = backend ?? httpBackend;
+  return <AuthProvider backend={activeBackend} demo={demoEnabled}>
       <CheckupProvider backend={activeBackend}><AppShell>{children}</AppShell></CheckupProvider>
-    </AuthProvider>
-  </>;
+  </AuthProvider>;
 }

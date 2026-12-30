@@ -13,7 +13,7 @@ const BADGE_COLORS: Record<PackageExam["labType"], string> = {
 export default function PackageManager({ packages }: { packages: CheckupPackage[] }) {
   return <section className="surface min-w-0 p-4 sm:p-6">
     <h2 className="font-heading text-[15px] font-semibold tracking-tight text-foreground">แพ็กเกจตรวจสุขภาพ</h2>
-    <p className="mt-0.5 text-[12px] text-muted-foreground">รายการจาก tbl_package และ tbl_service_package ตามช่วงอายุ</p>
+    <p className="mt-0.5 text-[12px] text-muted-foreground">รายการตรวจจาก master ตามช่วงอายุ</p>
     {packages.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">ยังไม่มีแพ็กเกจ</p> :
       <Accordion className="mt-4">
         {packages.map(pkg => <AccordionItem key={pkg.id} value={pkg.id}>

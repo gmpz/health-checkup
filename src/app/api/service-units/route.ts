@@ -1,11 +1,11 @@
-import { loadMasterServiceUnits } from '@/lib/server/masterData';
+import { loadLoginServiceUnits } from '@/lib/server/masterData';
 import { DEMO_ADMIN_SERVICE_UNIT } from '@/lib/serviceUnits';
 
 export async function GET() {
   try {
-    const rows = await loadMasterServiceUnits();
+    const rows = await loadLoginServiceUnits();
     const units = rows.map(row => ({ code: row.hoscode!, name: row.hosname! }));
-    if ((process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_AUTH === 'true')
+    if (process.env.ENABLE_DEMO_AUTH === 'true'
       && !units.some(unit => unit.code === DEMO_ADMIN_SERVICE_UNIT.code)) units.push(DEMO_ADMIN_SERVICE_UNIT);
     return Response.json(units, {
       headers: { 'Cache-Control': 'no-store' },

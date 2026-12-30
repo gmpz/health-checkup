@@ -41,6 +41,16 @@ export async function loadMasterServiceUnits() {
   `;
 }
 
+// Login-only exception. Other master lists retain their active-only filter.
+export async function loadLoginServiceUnits() {
+  return prisma.$queryRaw<MasterServiceUnit[]>`
+    SELECT hoscode, hosname, mastercup, status_code FROM tbl_hos_hdc
+    WHERE (status_code = '1' OR (hoscode = '00003' AND status_code = '0'))
+      AND hoscode IS NOT NULL AND hosname IS NOT NULL
+    ORDER BY hoscode
+  `;
+}
+
 export async function loadMasterReferralUnit(serviceUnitCode: string): Promise<{ code: string; name: string } | null> {
   const rows = await prisma.$queryRaw<{ mastercup: string | null; master_name: string | null }[]>`
     SELECT unit.mastercup, master.hosname AS master_name

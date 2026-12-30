@@ -5,8 +5,8 @@ import { createPersistentSessionStore } from './persistentSessionStore';
 
 // Version the in-memory demo store when its master seed changes. Next dev keeps
 // globalThis across hot reloads, so a previous package seed otherwise persists.
-const state = globalThis as typeof globalThis & { healthPersistentSessionStoreV1?: ReturnType<typeof createPersistentSessionStore> };
-export const sessions = state.healthPersistentSessionStoreV1 ??= createPersistentSessionStore();
+const state = globalThis as typeof globalThis & { healthPersistentSessionStoreV2?: ReturnType<typeof createPersistentSessionStore> };
+export const sessions = state.healthPersistentSessionStoreV2 ??= createPersistentSessionStore();
 export const COOKIE_NAME = 'health_session';
 export const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/', maxAge: SESSION_TTL_MS / 1000 };
 export async function sessionToken() { return (await cookies()).get(COOKIE_NAME)?.value; }
